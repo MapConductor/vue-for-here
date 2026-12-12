@@ -385,6 +385,9 @@ export const HereMapView2D = defineComponent({
           // flattened-icon flash before the billboard watcher runs.
           ctrl.setNativeMarkersVisible(!usesBillboards.value);
           mapViewStateInternal(state).setController(ctrl);
+          // A design change redraws what the camera overlays read from the design
+          // (its attribution), as a camera change does.
+          mapViewStateInternal(state).setMapDesignTypeChangeListener(() => { cameraTick.value++; });
           mapViewStateInternal(state).setCameraPositionChangeListener((camera) => {
             visualTilt.value = camera.tilt;
             visualBearing.value = camera.bearing;
@@ -512,6 +515,7 @@ export const HereMapView2D = defineComponent({
 
       teardown = () => {
         cancelled = true;
+        mapViewStateInternal(state).setMapDesignTypeChangeListener(null);
         mapViewStateInternal(state).setCameraPositionChangeListener(null);
         mapViewStateInternal(state).setController(null);
         typedController.value = null;
